@@ -2,7 +2,7 @@
 
 Buildless HTML, CSS and JavaScript site. Serve `dist/` using a static HTTP server.
 
-The supplied background video is `dist/bg1.mp4`; the supplied music is `dist/soundtrack.mp3`. Clicking the entry button starts the muted, blurred video and the music at 25% volume. Footer controls provide music play/pause, mute and volume, plus a separate background-video toggle. Reduced-motion preferences disable automatic video playback and decorative animations.
+The default background is `dist/bg1.mp4`, playing muted on load. Clicking the entry button starts the separate `dist/soundtrack.mp3` at 25% volume. The Ivera tab switches to a background playlist of `ivera-1029.mp4` and `ivera-1103.mp4`; leaving that tab restores the default background. Both showcase MP4s have their audio streams removed. All video elements are muted and set to zero volume. There are no visible playback or animation controls, as requested.
 
 The Discord user roster is intentionally pending. No members are fabricated. A future server endpoint should return the public roster for the selected staff role. Keep bot tokens on the server, never in these browser files.
 

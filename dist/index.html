@@ -10,11 +10,13 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="roster.css">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="showcase.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="backdrop" aria-hidden="true">
-    <video id="background-video" loop muted playsinline preload="none"><source src="bg1.mp4" type="video/mp4"></video>
+    <video id="background-video" autoplay loop muted playsinline preload="auto"><source src="bg1.mp4" type="video/mp4"></video>
+    <video id="ivera-background" muted playsinline preload="none" aria-hidden="true"></video>
     <div class="shade"></div><div class="grain"></div>
   </div>
   <audio id="soundtrack" src="soundtrack.mp3" loop preload="metadata"></audio>
@@ -37,6 +39,7 @@
       <nav class="tabs" role="tablist" aria-label="909 pages">
         <button id="info-tab" role="tab" aria-selected="true" aria-controls="info-panel" tabindex="0">info</button>
         <button id="roster-tab" role="tab" aria-selected="false" aria-controls="roster-panel" tabindex="-1">roster</button>
+        <button id="ivera-tab" role="tab" aria-selected="false" aria-controls="ivera-panel" tabindex="-1">ivera</button>
         <a class="discord-link" href="https://discord.gg/ivera" target="_blank" rel="noopener noreferrer" aria-label="Join the Ivera Discord">discord</a>
       </nav>
 
@@ -76,19 +79,16 @@
         <p class="search-empty" id="search-empty" hidden>No users found. Try another name or role.</p>
         <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
       </section>
-      <div class="under-panel"><span>909 / ivera</span><button id="motion-toggle" aria-pressed="false">enable animation</button><span>est. 2026</span></div>
+      <section id="ivera-panel" class="panel ivera-panel" role="tabpanel" aria-labelledby="ivera-tab" tabindex="0" hidden>
+        <div class="showcase-intro"><p class="showcase-eyebrow">built around your playstyle</p><h2 class="ivera-title">ivera<span aria-hidden="true">.</span></h2><p class="ivera-description">#1 Koda-based playstyle script for Da Hood / Hood Customs.</p></div>
+        <figure class="showcase-frame"><div class="showcase-caption"><span>the interface</span><span>ivera</span></div><img src="ivera-interface.png" alt="Ivera interface showing Combat, Visuals, Misc and Settings navigation, with Aimbot, Checks, Lock In/Out, FOV and Hitboxes panels." width="818" height="542" loading="lazy"><figcaption>your playstyle. your settings.</figcaption></figure>
+        <div class="showcase-bottom"><p>made for the way you play.</p><a href="https://discord.gg/ivera" target="_blank" rel="noopener noreferrer">join the ivera discord</a></div>
+      </section>
+      <div class="under-panel"><span>909 / ivera</span><span>est. 2026</span></div>
     </main>
 
     <footer class="page-footer">
       <span class="copyright">© 2026 909</span>
-      <div class="media-control" aria-label="Background video controls">
-        <button id="play-toggle" aria-label="Play music" title="Play music"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="m7 4 8 6-8 6z"/></svg></button>
-        <span class="media-label" title="i will always be near">i will always be near</span>
-        <span class="media-divider" aria-hidden="true"></span>
-        <button id="mute-toggle" aria-label="Mute music" title="Mute music"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path id="sound-icon" d="M13 7c2 1 2 5 0 6m3-9c4 3 4 9 0 12"/></svg></button>
-        <label class="sr-only" for="volume">Music volume</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="Music volume">
-        <button id="video-toggle" aria-label="Play background video" title="Play background video"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="11" height="10" rx="1"/><path d="m13 8 5-2v8l-5-2"/></svg></button>
-      </div>
       <button class="footer-contact" data-copy="@murderhunt">@murderhunt</button>
     </footer>
   </div>
