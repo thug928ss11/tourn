@@ -7,7 +7,7 @@ const audio = document.querySelector('#soundtrack');
 const openButton = document.querySelector('#open-site');
 const announcement = document.querySelector('#announcement');
 const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
-const showcaseClips = ['ivera-1029.mp4', 'ivera-1103.mp4'];
+const showcaseClips = window.XFOV_MEDIA?.clips || ['ivera-1029.mp4', 'ivera-1103.mp4'];
 let clipIndex = 0;
 let opened = false;
 let currentPanel = 'info-panel';
