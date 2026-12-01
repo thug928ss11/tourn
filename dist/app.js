@@ -88,3 +88,23 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   });
 }
 syncMedia();
+
+const searchForm = document.querySelector('#roster-search');
+const searchInput = document.querySelector('#user-search');
+const memberRows = [...document.querySelectorAll('[data-member]')];
+function filterRoster() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  let matches = 0;
+  for (const row of memberRows) {
+    const searchable = `${row.dataset.member} ${row.dataset.role}`.toLocaleLowerCase();
+    row.hidden = !searchable.includes(query);
+    if (!row.hidden) matches++;
+  }
+  document.querySelector('#founder-group').hidden = matches === 0;
+  document.querySelector('#ivera-group').hidden = query.length > 0;
+  document.querySelector('#search-empty').hidden = matches > 0 || !query;
+  document.querySelector('#search-status').textContent = `${matches} ${matches === 1 ? 'user' : 'users'} found`;
+}
+searchForm.addEventListener('submit', (event) => { event.preventDefault(); filterRoster(); });
+searchInput.addEventListener('input', filterRoster);
+searchInput.addEventListener('search', filterRoster);

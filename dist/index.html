@@ -8,6 +8,7 @@
   <title>909 — Ivera</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="roster.css">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -45,14 +46,33 @@
       </section>
 
       <section id="roster-panel" class="panel roster-panel" role="tabpanel" aria-labelledby="roster-tab" tabindex="0" hidden>
-        <p class="intro">the names that make the circle.</p>
-        <h2>Founding fathers</h2>
-        <ul class="founders" aria-label="Founding fathers">
-          <li><span class="avatar" aria-hidden="true">K</span><span>Koni</span><span class="founder-label">founder</span></li>
-          <li><span class="avatar" aria-hidden="true">V</span><span>Vu35</span><span class="founder-label">founder</span></li>
-          <li><span class="avatar" aria-hidden="true">K</span><span>Kaiden</span><span class="founder-label">founder</span></li>
-        </ul>
-        <div class="users-section"><h2>Ivera users</h2><p>The staff roster will appear here once Discord roles are connected.</p><a href="https://discord.gg/ivera" target="_blank" rel="noopener noreferrer">find us on discord</a></div>
+        <form class="roster-search" id="roster-search" role="search">
+          <label for="user-search">Search for a user</label>
+          <div class="search-field">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="m11.5 11.5 4 4"/></svg>
+            <input id="user-search" type="search" placeholder="Search..." autocomplete="off" spellcheck="false" aria-controls="founder-rows" aria-describedby="search-status">
+            <button type="submit">Search</button>
+          </div>
+        </form>
+        <section class="role-group" id="founder-group" aria-labelledby="founder-heading">
+          <h2 id="founder-heading"><span class="role-color role-founder">Founding fathers</span></h2>
+          <table class="roster-table"><thead><tr><th scope="col">User</th></tr></thead>
+            <tbody id="founder-rows">
+              <tr data-member="Koni" data-role="Founding father"><td><span class="member-name">Koni</span><span class="role-badge role-color role-founder">[Founding father]</span></td></tr>
+              <tr data-member="Vu35" data-role="Founding father"><td><span class="member-name">Vu35</span><span class="role-badge role-color role-founder">[Founding father]</span></td></tr>
+              <tr data-member="Kaiden" data-role="Founding father"><td><span class="member-name">Kaiden</span><span class="role-badge role-color role-founder">[Founding father]</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="role-group" id="ivera-group" aria-labelledby="ivera-heading">
+          <h2 id="ivera-heading"><span class="role-color role-staff">Ivera users</span></h2>
+          <table class="roster-table"><thead><tr><th scope="col">User</th></tr></thead>
+            <tbody><tr class="pending-row"><td>The staff roster will appear once Discord roles are connected.</td></tr></tbody>
+          </table>
+          <a class="roster-discord" href="https://discord.gg/ivera" target="_blank" rel="noopener noreferrer">find us on discord</a>
+        </section>
+        <p class="search-empty" id="search-empty" hidden>No users found. Try another name or role.</p>
+        <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
       </section>
       <div class="under-panel"><span>909 / ivera</span><span>est. 2026</span></div>
     </main>
