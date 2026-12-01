@@ -11,7 +11,11 @@
   <link rel="stylesheet" href="roster.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="refined.css">
+  <link rel="stylesheet" href="preview.css">
   <script src="app.js" defer></script>
+  <script src="preview-data.js" defer></script>
+  <script src="preview.js" defer></script>
 </head>
 <body>
   <div class="backdrop" aria-hidden="true">
@@ -26,14 +30,12 @@
       <span class="entry-mark" aria-hidden="true">909</span>
       <button class="open-button" id="open-site">click to open<span class="entry-line" aria-hidden="true"></span></button>
     </div>
-    <span class="entry-caption">a circle, not a definition.</span>
   </div>
 
   <div id="site" class="site" hidden inert>
     <main class="shell">
       <header class="masthead">
-        <div class="wordmark" aria-label="909">909<span class="mark-cut" aria-hidden="true"></span></div>
-        <p class="masthead-caption">the people behind ivera</p>
+        <div class="wordmark" aria-label="909">909</div>
       </header>
 
       <nav class="tabs" role="tablist" aria-label="909 pages">
@@ -44,9 +46,8 @@
       </nav>
 
       <section id="info-panel" class="panel" role="tabpanel" aria-labelledby="info-tab" tabindex="0">
-        <p class="intro">a few familiar names. one shared circle.</p>
         <h1>What is 909?</h1>
-        <p>909 has no indirect meaning. I came up with it purely as a name for a friend group. All users showcased here are part of Ivera’s staff team.</p>
+        <p>909 has no hidden meaning. It’s the name of our friend group. Everyone listed here is part of Ivera’s staff team.</p>
         <div class="panel-footer"><span>founded 2026</span><span class="separator" aria-hidden="true">*</span><button class="contact" data-copy="@murderhunt">@murderhunt</button><span>for info</span></div>
       </section>
 
@@ -80,11 +81,10 @@
         <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
       </section>
       <section id="ivera-panel" class="panel ivera-panel" role="tabpanel" aria-labelledby="ivera-tab" tabindex="0" hidden>
-        <div class="showcase-intro"><p class="showcase-eyebrow">built around your playstyle</p><h2 class="ivera-title">ivera<span aria-hidden="true">.</span></h2><p class="ivera-description">#1 Koda-based playstyle script for Da Hood / Hood Customs.</p></div>
-        <figure class="showcase-frame"><div class="showcase-caption"><span>the interface</span><span>ivera</span></div><img src="ivera-interface.png" alt="Ivera interface showing Combat, Visuals, Misc and Settings navigation, with Aimbot, Checks, Lock In/Out, FOV and Hitboxes panels." width="818" height="542" loading="lazy"><figcaption>your playstyle. your settings.</figcaption></figure>
-        <div class="showcase-bottom"><p>made for the way you play.</p><a href="https://discord.gg/ivera" target="_blank" rel="noopener noreferrer">join the ivera discord</a></div>
+        <div class="showcase-intro"><h2 class="ivera-title">Ivera</h2><p class="ivera-description">#1 Koda-based playstyle script for Da Hood / Hood Customs.</p></div>
+        <div class="preview-scroller"><div id="gui-preview" class="gui-preview" aria-label="Interactive Ivera menu preview"></div></div>
+        <div class="showcase-bottom"><p>Interactive menu preview. Settings stay in this page.</p><a href="https://discord.gg/ivera" target="_blank" rel="noopener noreferrer">Discord</a></div>
       </section>
-      <div class="under-panel"><span>909 / ivera</span><span>est. 2026</span></div>
     </main>
 
     <footer class="page-footer">
