@@ -1,6 +1,8 @@
 const entry = document.querySelector('#entry');
 const site = document.querySelector('#site');
 const video = document.querySelector('#background-video');
+const audio = document.querySelector('#soundtrack');
+const videoToggle = document.querySelector('#video-toggle');
 const openButton = document.querySelector('#open-site');
 const playToggle = document.querySelector('#play-toggle');
 const muteToggle = document.querySelector('#mute-toggle');
@@ -8,6 +10,22 @@ const volume = document.querySelector('#volume');
 const announcement = document.querySelector('#announcement');
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionToggle = document.querySelector('#motion-toggle');
+let motionEnabled = !reducedMotion.matches;
+function syncMotion() {
+  document.documentElement.dataset.motion = motionEnabled ? 'full' : 'reduced';
+  motionToggle.setAttribute('aria-pressed', String(motionEnabled));
+  motionToggle.textContent = motionEnabled ? 'animation on' : 'enable animation';
+}
+motionToggle.addEventListener('click', () => {
+  motionEnabled = !motionEnabled;
+  syncMotion();
+  if (opened) {
+    if (motionEnabled) video.play().catch(syncMedia);
+    else video.pause();
+  }
+});
+syncMotion();
 let opened = false;
 
 function showTab(tab, focus = false) {
@@ -32,14 +50,17 @@ for (const [index, tab] of tabs.entries()) {
 }
 
 function syncMedia() {
-  const paused = video.paused;
-  const muted = video.muted || video.volume === 0;
-  playToggle.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} background video`);
+  const paused = audio.paused;
+  const muted = audio.muted || audio.volume === 0;
+  playToggle.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} music`);
   playToggle.title = playToggle.getAttribute('aria-label');
   document.querySelector('#play-icon').setAttribute('d', paused ? 'm7 4 8 6-8 6z' : 'M7 5v10M13 5v10');
-  muteToggle.setAttribute('aria-label', `${muted ? 'Unmute' : 'Mute'} background video`);
+  muteToggle.setAttribute('aria-label', `${muted ? 'Unmute' : 'Mute'} music`);
   muteToggle.title = muteToggle.getAttribute('aria-label');
   document.querySelector('#sound-icon').setAttribute('d', muted ? 'm14 8 4 4m0-4-4 4' : 'M13 7c2 1 2 5 0 6m3-9c4 3 4 9 0 12');
+  videoToggle.setAttribute('aria-label', `${video.paused ? 'Play' : 'Pause'} background video`);
+  videoToggle.title = videoToggle.getAttribute('aria-label');
+  videoToggle.setAttribute('aria-pressed', String(!video.paused));
 }
 
 openButton.addEventListener('click', () => {
@@ -50,8 +71,13 @@ openButton.addEventListener('click', () => {
   entry.classList.add('leaving');
   entry.inert = true;
   tabs[0].focus({preventScroll: true});
-  video.volume = Number(volume.value);
-  if (!reducedMotion.matches) {
+  audio.volume = Number(volume.value);
+  audio.play().catch(() => {
+    announcement.textContent = 'Press Play music to start the soundtrack.';
+    syncMedia();
+  });
+  video.muted = true;
+  if (motionEnabled) {
     video.preload = 'auto';
     video.play().catch(syncMedia);
   }
@@ -60,19 +86,22 @@ openButton.addEventListener('click', () => {
 });
 
 playToggle.addEventListener('click', () => {
-  if (video.paused) video.play().catch(syncMedia);
+  if (audio.paused) audio.play().catch(() => { announcement.textContent = 'The soundtrack could not start. Try Play music again.'; syncMedia(); });
+  else audio.pause();
+});
+muteToggle.addEventListener('click', () => { audio.muted = !audio.muted; syncMedia(); });
+volume.addEventListener('input', () => { audio.volume = Number(volume.value); audio.muted = audio.volume === 0; syncMedia(); });
+videoToggle.addEventListener('click', () => {
+  if (video.paused) { video.classList.add('manual-play'); video.play().catch(syncMedia); }
   else video.pause();
 });
-muteToggle.addEventListener('click', () => { video.muted = !video.muted; syncMedia(); });
-volume.addEventListener('input', () => { video.volume = Number(volume.value); video.muted = video.volume === 0; syncMedia(); });
+for (const event of ['play', 'pause', 'volumechange', 'error']) audio.addEventListener(event, syncMedia);
 for (const event of ['play', 'pause', 'volumechange', 'error']) video.addEventListener(event, syncMedia);
 video.querySelector('source').addEventListener('error', () => {
-  playToggle.disabled = true;
-  muteToggle.disabled = true;
-  volume.disabled = true;
-  document.querySelector('.media-label').textContent = 'a moment of quiet';
+  videoToggle.disabled = true;
   syncMedia();
 });
+reducedMotion.addEventListener('change', () => { motionEnabled = !reducedMotion.matches; syncMotion(); if (!motionEnabled) video.pause(); });
 
 for (const button of document.querySelectorAll('[data-copy]')) {
   const original = button.textContent;

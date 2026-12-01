@@ -9,6 +9,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="roster.css">
+  <link rel="stylesheet" href="motion.css">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
     <video id="background-video" loop muted playsinline preload="none"><source src="bg1.mp4" type="video/mp4"></video>
     <div class="shade"></div><div class="grain"></div>
   </div>
+  <audio id="soundtrack" src="soundtrack.mp3" loop preload="metadata"></audio>
 
   <div class="entry" id="entry">
     <div class="entry-content">
@@ -74,17 +76,18 @@
         <p class="search-empty" id="search-empty" hidden>No users found. Try another name or role.</p>
         <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
       </section>
-      <div class="under-panel"><span>909 / ivera</span><span>est. 2026</span></div>
+      <div class="under-panel"><span>909 / ivera</span><button id="motion-toggle" aria-pressed="false">enable animation</button><span>est. 2026</span></div>
     </main>
 
     <footer class="page-footer">
       <span class="copyright">© 2026 909</span>
       <div class="media-control" aria-label="Background video controls">
-        <button id="play-toggle" aria-label="Pause background video" title="Pause background video"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="M7 5v10M13 5v10"/></svg></button>
-        <span class="media-label">a little atmosphere</span>
+        <button id="play-toggle" aria-label="Play music" title="Play music"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="m7 4 8 6-8 6z"/></svg></button>
+        <span class="media-label" title="i will always be near">i will always be near</span>
         <span class="media-divider" aria-hidden="true"></span>
-        <button id="mute-toggle" aria-label="Unmute background video" title="Unmute background video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path id="sound-icon" d="m14 8 4 4m0-4-4 4"/></svg></button>
-        <label class="sr-only" for="volume">Background volume</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="Background volume">
+        <button id="mute-toggle" aria-label="Mute music" title="Mute music"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path id="sound-icon" d="M13 7c2 1 2 5 0 6m3-9c4 3 4 9 0 12"/></svg></button>
+        <label class="sr-only" for="volume">Music volume</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="Music volume">
+        <button id="video-toggle" aria-label="Play background video" title="Play background video"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="11" height="10" rx="1"/><path d="m13 8 5-2v8l-5-2"/></svg></button>
       </div>
       <button class="footer-contact" data-copy="@murderhunt">@murderhunt</button>
     </footer>
