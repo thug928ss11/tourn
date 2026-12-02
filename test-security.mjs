@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const base='http://127.0.0.1:8105';
+for(const path of ['/','/koni']){const r=await fetch(base+path),html=await r.text(),csp=r.headers.get('content-security-policy');assert.equal(r.status,200);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.ok(csp.includes("object-src 'none'"));assert.ok(csp.includes("script-src-attr 'none'"));for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[1])assert.ok(csp.includes('sha256-'+createHash('sha256').update(m[1]).digest('base64')));}}
+let r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base},body:'not-accepted'});assert.equal(r.status,400);
+r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base,Cookie:'tourn_session=00000000-0000-4000-8000-000000000000.'+'0'.repeat(64)}});assert.equal(r.status,200);const cookie=r.headers.get('set-cookie');assert.ok(cookie.includes('HttpOnly'));assert.ok(cookie.includes('Secure'));assert.ok(cookie.includes('SameSite=Strict'));assert.ok(!cookie.includes('00000000-0000-4000-8000-000000000000'));const value=cookie.split(';')[0];const before=(await r.json()).views;
+r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base,Cookie:value}});assert.equal((await r.json()).views,before);
+let limited=false;for(let i=0;i<35;i++){r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base,Cookie:value}});if(r.status===429){assert.equal(r.headers.get('retry-after'),'60');limited=true;break;}assert.equal(r.status,200);}assert.ok(limited);
+console.log('Passed: CSP hashes, script restrictions, security headers, payload rejection, forged-cookie rejection, signed-cookie deduplication, and rate limiting.');

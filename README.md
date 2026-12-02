@@ -10,3 +10,6 @@ Profile creation and editing/authentication are not yet implemented. Only the pr
 
 ## Development
 `npm run dev` starts local preview. `npm run db:generate` generates migrations. Build with the Sites build helper; apply migrations to the local D1 database before testing.
+
+## Security
+Inline scripts are hash-allowlisted by CSP. Signed session cookies prevent forged session IDs. View writes require same-origin requests and empty bodies, with 30 requests/minute per daily HMAC of the Cloudflare client address. Raw addresses are not stored. Rate-limit digests expire after five minutes of inactivity. Cookies use HttpOnly, Secure and SameSite=Strict. This mitigates casual count manipulation; it does not prove unique humans or replace bot protection.

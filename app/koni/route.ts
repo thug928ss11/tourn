@@ -1,1 +1,1 @@
-import html from "../../content/koni";export function GET(){return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8"}})}
+import html from "../../content/koni";import {htmlResponse} from "../../lib/security";export function GET(){return htmlResponse(html)}
