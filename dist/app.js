@@ -114,3 +114,4 @@ function filterRoster() {
 searchForm.addEventListener('submit', (event) => { event.preventDefault(); filterRoster(); });
 searchInput.addEventListener('input', filterRoster);
 searchInput.addEventListener('search', filterRoster);
+
