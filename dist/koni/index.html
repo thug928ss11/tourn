@@ -1,4 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koni — AR9</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/refined.css"><link rel="stylesheet" href="/roster.css"><style>body{margin:0;overflow-x:hidden}.profile-dialog{display:block}.profile-close{text-decoration:none}.koni-page .koni-content{min-height:100dvh}.koni-page .koni-scene{position:fixed}</style></head><body class="koni-page"><main id="koni-profile" class="profile-dialog" aria-labelledby="koni-name">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koni — AR9</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/refined.css"><link rel="stylesheet" href="/roster.css"><style>body{margin:0;overflow-x:hidden}.profile-dialog{display:block}.profile-close{text-decoration:none}.koni-page .koni-content{min-height:100dvh}.koni-page .koni-scene{position:fixed}</style><style>
+.koni-page .koni-content{transition:opacity .3s;perspective:1000px}.koni-page .koni-card{transition:transform .18s ease-out;transform-style:preserve-3d;will-change:transform}.koni-page .social-tooltip,.koni-page .social-icon:hover .social-tooltip,.koni-page .social-icon:focus-visible .social-tooltip{animation:none;transition:none}.koni-volume{position:fixed;right:25px;bottom:23px;display:flex;align-items:center;gap:10px;padding:9px 12px;background:#0b090c99;border:1px solid #ffffff17;border-radius:99px;backdrop-filter:blur(12px);z-index:10}.koni-volume button{display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;color:#ccc}.koni-volume svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.koni-volume input{width:75px;accent-color:#d3c2d6}.koni-volume output{font:10px Tahoma,Arial,sans-serif;color:#aaa;min-width:25px}.koni-page .koni-entry{transition:none}.koni-page .entered .koni-entry{visibility:visible;pointer-events:none}.koni-page .entered .koni-scene{animation:ar9-scene-in 1.5s ease both}
+</style></head><body class="koni-page"><main id="koni-profile" class="profile-dialog" aria-labelledby="koni-name">
     <img class="koni-scene" src="/koni-background.jpg" alt="">
     <div class="koni-vignette"></div>
     <a class="profile-close" href="/">back to AR9</a>
@@ -15,17 +17,29 @@
           <a class="social-icon" href="https://www.roblox.com/search/users?keyword=outwiter" target="_blank" rel="noopener noreferrer" aria-label="Roblox · @outwiter" aria-describedby="tooltip-roblox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.16 0 0 18.84 18.84 24 24 5.16 5.16 0Zm5.03 8.82 4.99 1.37-1.37 4.99-4.99-1.37 1.37-4.99Z" fill-rule="evenodd"/></svg><span class="social-tooltip" role="tooltip" id="tooltip-roblox">Roblox · @outwiter</span></a>
         </div>
         
-        <section class="koni-music" aria-label="Profile music"><button id="music-toggle" aria-label="Play Vampire Love"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l11-7z"/></svg></button><div class="music-title"><span>Vampire Love</span><small>profile soundtrack</small></div><span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input id="music-volume" aria-label="Music volume" type="range" min="0" max="1" step=".01" value=".25"></section><audio id="profile-music" src="/vampire-love.mp3" loop preload="metadata"></audio><div class="koni-projects"><a href="https://discord.gg/tourn" target="_blank" rel="noopener noreferrer">tourn</a><span>/</span><a href="https://ivera.mysellauth.com/">ivera</a></div>
+        <audio id="profile-music" src="/vampire-love.mp3" loop preload="metadata"></audio><div class="koni-projects"><a href="https://discord.gg/tourn" target="_blank" rel="noopener noreferrer">tourn</a><span>/</span><a href="https://ivera.mysellauth.com/">ivera</a></div>
       </article>
     </div>
-  </main><script>
+  </main><div class="koni-volume"><button id="volume-mute" aria-label="Mute music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg></button><input id="music-volume" aria-label="Music volume" type="range" min="0" max="1" step=".01" value=".25"><output id="volume-value">25%</output></div><script>
 const page=document.querySelector('#koni-profile'),content=document.querySelector('.koni-content'),enter=document.querySelector('#koni-enter');
-const music=document.querySelector('#profile-music'),musicToggle=document.querySelector('#music-toggle');music.volume=.25;
-function musicState(){const playing=!music.paused;document.querySelector('.koni-music').classList.toggle('playing',playing);musicToggle.setAttribute('aria-label',(playing?'Pause':'Play')+' Vampire Love');musicToggle.querySelector('path').setAttribute('d',playing?'M7 5h4v14H7zM14 5h4v14h-4z':'M9 5v14l11-7z');}
-music.addEventListener('play',musicState);music.addEventListener('pause',musicState);
-musicToggle.addEventListener('click',()=>music.paused?music.play().catch(()=>{}):music.pause());document.querySelector('#music-volume').addEventListener('input',e=>music.volume=Number(e.target.value));
-const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-enter.addEventListener('click',()=>{if(page.classList.contains('entered'))return;page.classList.add('entered');enter.inert=true;content.inert=false;music.play().catch(()=>{});
-if(!reduced){content.querySelectorAll('.koni-avatar,.koni-eyebrow,h2,.koni-role,.koni-bio,.koni-socials,.koni-music,.koni-projects').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(30px)',filter:'blur(8px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}],{duration:1000,delay:160+i*110,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));}
+const music=document.querySelector('#profile-music');music.volume=.25;
+const volume=document.querySelector('#music-volume'),mute=document.querySelector('#volume-mute'),amount=document.querySelector('#volume-value');
+function syncVolume(){amount.textContent=Math.round(music.muted?0:music.volume*100)+'%';mute.setAttribute('aria-label',music.muted?'Unmute music':'Mute music');}
+volume.addEventListener('input',()=>{music.volume=Number(volume.value);music.muted=false;syncVolume();});mute.addEventListener('click',()=>{music.muted=!music.muted;syncVolume();});
+const card=document.querySelector('.koni-card');
+enter.addEventListener('click',()=>{
+ if(page.classList.contains('entered'))return;
+ page.classList.add('entered');enter.inert=true;content.inert=false;music.play().catch(()=>{});
+ enter.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(12px)'}],{duration:600,easing:'ease-in',fill:'forwards'});
+ card.animate([{opacity:0,transform:'translateY(65px) scale(.9)',filter:'blur(16px)'},{opacity:1,transform:'translateY(0) scale(1)',filter:'blur(0)'}],{duration:1200,delay:180,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+ content.querySelectorAll('.koni-avatar,.koni-eyebrow,h2,.koni-role,.koni-bio,.koni-socials,.koni-projects').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:850,delay:400+i*95,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
 });
+card.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(1000px) rotateX(${-y*12}deg) rotateY(${x*14}deg)`;});
+card.addEventListener('pointerleave',()=>card.style.transform='perspective(1000px) rotateX(0deg) rotateY(0deg)');
+for(const link of document.querySelectorAll('.social-icon')){
+ const tip=link.querySelector('.social-tooltip');let animation;
+ function show(){animation?.cancel();tip.style.visibility='visible';animation=tip.animate([{opacity:0,transform:'translate(-50%,14px) scale(.75)'},{opacity:1,transform:'translate(-50%,-2px) scale(1.04)',offset:.75},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:380,easing:'ease-out',fill:'forwards'});}
+ function hide(){animation?.cancel();animation=tip.animate([{opacity:1,transform:'translate(-50%,0) scale(1)'},{opacity:0,transform:'translate(-50%,7px) scale(.9)'}],{duration:180,easing:'ease-in',fill:'forwards'});}
+ link.addEventListener('pointerenter',show);link.addEventListener('pointerleave',hide);link.addEventListener('focus',show);link.addEventListener('blur',hide);
+}
 </script></body></html>
