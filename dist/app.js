@@ -73,6 +73,9 @@ playSilently(video);
 openButton.addEventListener('click', () => {
   if (opened) return;
   opened = true;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   document.querySelectorAll('.masthead,.tabs,#info-panel,.page-footer').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(28px)',filter:'blur(8px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0)'}],{duration:1100,delay:160+i*140,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
+  }
   site.hidden = false;
   site.inert = false;
   entry.classList.add('leaving');
