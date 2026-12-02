@@ -7,8 +7,6 @@ const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let effectsChoice=null;try{effectsChoice=localStorage.getItem('tourn-effects');}catch{}
 const motionPreference={matches:effectsChoice==='off'||(effectsChoice!=='on'&&systemMotion.matches),addEventListener:(...args)=>systemMotion.addEventListener(...args)};
 document.documentElement.dataset.effects=motionPreference.matches?'off':'on';
-const effectsButton=document.createElement('button');effectsButton.className='effects-switch';effectsButton.textContent='effects: '+(motionPreference.matches?'off':'on');effectsButton.setAttribute('aria-pressed',String(!motionPreference.matches));effectsButton.setAttribute('aria-label','Toggle motion effects');
-effectsButton.addEventListener('click',()=>{try{localStorage.setItem('tourn-effects',motionPreference.matches?'on':'off');location.reload();}catch{effectsButton.textContent='Browser storage unavailable';}});document.querySelector('footer').append(effectsButton);
 
 const nav=document.querySelector('nav');
 const underline=document.createElement('span');underline.className='tab-underline';underline.ariaHidden='true';nav.append(underline);
