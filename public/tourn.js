@@ -30,16 +30,4 @@ async function select(tab,focus=false){
   if(!motionPreference.matches)await incoming.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:440,easing:'cubic-bezier(.16,1,.3,1)'}).finished;
  }}finally{switching=false;}
 }
-// A soft halo follows the native cursor. No custom cursor on touch screens.
-if(matchMedia('(pointer:fine)').matches&&!motionPreference.matches){
- const glow=document.createElement('div');glow.className='mouse-glow';glow.ariaHidden='true';document.body.append(glow);
- const ring=document.createElement('div');ring.className='mouse-ring';ring.ariaHidden='true';document.body.append(ring);
- let x=0,y=0,tx=0,ty=0,frame=0,started=false,last=0;
- function step(time){const delta=Math.min(40,last?time-last:16);last=time;const ease=1-Math.exp(-delta/90);x+=(tx-x)*ease;y+=(ty-y)*ease;glow.style.transform='translate3d('+x+'px,'+y+'px,0)';ring.style.transform='translate3d('+x+'px,'+y+'px,0)';if(Math.abs(tx-x)+Math.abs(ty-y)>.08)frame=requestAnimationFrame(step);else{frame=0;last=0;}}
- document.addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;tx=event.clientX;ty=event.clientY;if(!started){x=tx;y=ty;started=true;}if(!glow.classList.contains('visible')){glow.classList.add('visible');ring.classList.add('visible');}const active=!!event.target.closest('a,button,input');if(ring.classList.contains('interactive')!==active)ring.classList.toggle('interactive',active);if(!frame)frame=requestAnimationFrame(step);},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;last=0;glow.classList.remove('visible');ring.classList.remove('visible');}});
- document.addEventListener('pointerleave',()=>{glow.classList.remove('visible');ring.classList.remove('visible');});
- window.addEventListener('blur',()=>{glow.classList.remove('visible');ring.classList.remove('visible');});
- motionPreference.addEventListener('change',event=>{if(event.matches){cancelAnimationFrame(frame);glow.remove();ring.remove();}});
-}
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>select(tab));tab.addEventListener('keydown',e=>{let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==undefined){e.preventDefault();select(tabs[n],true);}})});
