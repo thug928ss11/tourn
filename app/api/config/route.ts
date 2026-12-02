@@ -1,0 +1,1 @@
+import {launchAt} from "../../../lib/tourn-config";export function GET(){return Response.json({name:"Tourn",launchAt,leaderboardMetric:"profile_views"})}

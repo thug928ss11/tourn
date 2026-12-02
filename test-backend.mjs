@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8105';
+let r=await fetch(base);assert.equal(r.status,200);const html=await r.text();assert.ok(html.includes('waitlist timer:'));assert.ok(!html.includes('click to open'));
+r=await fetch(base+'/api/config');const config=await r.json();assert.equal(config.launchAt,'2026-12-22T07:55:35Z');
+r=await fetch(base+'/koni');assert.equal(r.status,200);assert.ok((await r.text()).includes('/vampire-love.mp3'));
+r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:'https://other.example'}});assert.equal(r.status,403);
+r=await fetch(base+'/api/profiles/not-real/view',{method:'POST',headers:{Origin:base}});assert.equal(r.status,404);
+r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base}});assert.equal(r.status,200);const first=await r.json();const cookie=r.headers.get('set-cookie').split(';')[0];
+r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base,Cookie:cookie}});assert.equal((await r.json()).views,first.views);
+r=await fetch(base+'/api/profiles/koni/view',{method:'POST',headers:{Origin:base}});assert.equal((await r.json()).views,first.views+1);
+r=await fetch(base+'/api/leaderboard');const board=await r.json();assert.equal(board.profiles[0].slug,'koni');assert.equal(board.profiles[0].views,first.views+1);
+r=await fetch(base+'/vampire-love.mp3',{headers:{Range:'bytes=0-31'}});assert.ok([200,206].includes(r.status));
+console.log('Passed: homepage, fixed launch date, Koni route/audio, origin protection, missing profile, session deduplication and shared leaderboard.');

@@ -1,0 +1,2 @@
+import {env} from "cloudflare:workers";import {profiles} from "../../../lib/tourn-config";
+export async function GET(){try{const result=await env.DB.prepare("SELECT profile,COUNT(*) AS views FROM profile_views GROUP BY profile ORDER BY views DESC, profile ASC LIMIT 50").all();return Response.json({profiles:result.results.map((row:any)=>({...profiles.find(p=>p.slug===row.profile),views:Number(row.views)})).filter((p:any)=>p.slug)},{headers:{"Cache-Control":"no-store"}})}catch{return Response.json({error:"Leaderboard unavailable"},{status:503})}}
