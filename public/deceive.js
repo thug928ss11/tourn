@@ -11,14 +11,17 @@ document.documentElement.dataset.effects=motionPreference.matches?'off':'on';
 
 let currentTab=tabs[0],desiredTab=tabs[0],switching=false;
 const panelEntrances=new WeakMap();
+function riseIntoFocus(element,delay){
+ const compact=motionPreference.matches;
+ return element.animate([
+  {opacity:0,filter:compact?'blur(2px)':'blur(7px)',transform:compact?'translateY(2px)':'translateY(16px)'},
+  {opacity:1,filter:'blur(0)',transform:'translateY(0)'}
+ ],{duration:compact?220:620,delay:compact?0:delay,easing:'cubic-bezier(.18,.76,.22,1)',fill:'backwards'});
+}
 function revealPanel(panel,delay=0){
  (panelEntrances.get(panel)||[]).forEach(animation=>animation.cancel());
- if(motionPreference.matches)return;
- const elements=panel.querySelectorAll('.info-intro,.info-countdown,.discord-preview,.leaderboard-heading,.standings');
- const animations=Array.from(elements,(element,index)=>element.animate(
-  [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],
-  {duration:360,delay:delay+index*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}
- ));
+ const elements=panel.querySelectorAll('.info-intro,.info-countdown,.discord-preview,.person-card,.leaderboard-heading,.standings');
+ const animations=Array.from(elements,(element,index)=>riseIntoFocus(element,delay+index*45));
  panelEntrances.set(panel,animations);
 }
 async function select(tab,focus=false){
@@ -35,10 +38,8 @@ async function select(tab,focus=false){
   if(next.id==='projects-tab')loadProjects();
  }}finally{switching=false;}
 }
-if(!motionPreference.matches){
- document.querySelectorAll('.wordmark,.tagline,nav button,footer>*,.music-control').forEach((el,index)=>el.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],{duration:800,delay:index*85,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
- revealPanel(document.getElementById('info-panel'),200);
-}
+document.querySelectorAll('.deceive-background,.wordmark,nav button,footer>*,.music-control').forEach((el,index)=>riseIntoFocus(el,index*38));
+revealPanel(document.getElementById('info-panel'),180);
 
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>select(tab));tab.addEventListener('keydown',e=>{let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==undefined){e.preventDefault();select(tabs[n],true);}})});
 
