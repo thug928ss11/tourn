@@ -17,16 +17,15 @@ async function select(tab,focus=false){
   for(const t of tabs){const on=t===next;t.ariaSelected=String(on);t.tabIndex=on?0:-1;}
   currentTab=next;
   const incoming=document.getElementById(next.getAttribute('aria-controls'));incoming.hidden=false;
-  if(next.id==='projects-tab')loadProjects();
-  if(next.id==='contributors-tab')loadContributors();
+  if(next.id==='extra-tab'){loadProjects();loadContributors();}
  }}finally{switching=false;}
 }
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>select(tab));tab.addEventListener('keydown',e=>{let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==undefined){e.preventDefault();select(tabs[n],true);}})});
 
 let nextContributorFetch = 0;
-const contributorsTab = document.getElementById('contributors-tab');
-contributorsTab.addEventListener('pointerenter', loadContributors);
-contributorsTab.addEventListener('focus', loadContributors);
+const extraTab = document.getElementById('extra-tab');
+extraTab.addEventListener('pointerenter', loadContributors);
+extraTab.addEventListener('focus', loadContributors);
 window.addEventListener('load', loadContributors, { once: true });
 async function loadContributors() {
  if (Date.now() < nextContributorFetch) return;
