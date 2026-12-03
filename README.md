@@ -11,6 +11,7 @@ deceive.wtf countdown and Koni bio-link profile. Frontend on Vercel; API and Pos
 | --- | --- |
 | `DATABASE_URL` | Reference the Postgres service's `DATABASE_URL`, e.g. `${{Postgres.DATABASE_URL}}`. Use the actual service name. |
 | `FRONTEND_ORIGIN` | Your full frontend origin, e.g. `https://deceive.wtf`, without a path. |
+| `DISCORD_BOT_TOKEN` | Discord application bot token for contributor avatars and display names. Set on the Railway application service. |
 | `VIEW_SESSION_SECRET` | A random secret of at least 32 characters. Railway only; Vercel does not need this secret. |
 
 Generate the secret with a password manager and save it in Railway's variables, not Git.

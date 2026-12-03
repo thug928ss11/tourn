@@ -36,12 +36,36 @@ async function select(tab,focus=false){
   const incoming=document.getElementById(next.getAttribute('aria-controls'));incoming.hidden=false;revealPanel(incoming);
   if(next.id==='leaderboard-tab')leaderboard();
   if(next.id==='projects-tab')loadProjects();
+  if(next.id==='contributors-tab')loadContributors();
  }}finally{switching=false;}
 }
 document.querySelectorAll('.deceive-background,.wordmark,nav button,footer>*,.music-control').forEach((el,index)=>riseIntoFocus(el,index*38));
 revealPanel(document.getElementById('info-panel'),180);
 
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>select(tab));tab.addEventListener('keydown',e=>{let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==undefined){e.preventDefault();select(tabs[n],true);}})});
+
+let nextContributorFetch = 0;
+async function loadContributors() {
+ if (Date.now() < nextContributorFetch) return;
+ nextContributorFetch = Date.now() + 60000;
+ try {
+  const response = await fetch('/api/contributors');
+  if (!response.ok) return;
+  const {profiles} = await response.json();
+  const cards = document.querySelectorAll('.person-card');
+  for (const card of cards) {
+   const profile = profiles.find(person => card.pathname === '/users/' + person.id);
+   if (!profile) continue;
+   const image = new Image();
+   image.alt = '';
+   image.className = 'person-avatar';
+   image.onload = () => card.querySelector('.person-avatar').replaceWith(image);
+   image.src = profile.avatar;
+   card.querySelector('.person-info strong').textContent = profile.name;
+  }
+  if (profiles.length === cards.length) nextContributorFetch = Date.now() + 300000;
+ } catch { /* Keep the existing cards available while Discord is offline. */ }
+}
 
 async function loadProjects(){
  if(loadProjects.pending || Date.now()-(loadProjects.last||0)<300000)return;
