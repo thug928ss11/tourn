@@ -4,8 +4,9 @@ fetch('/api/config').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
 async function leaderboard(){const box=document.querySelector('#leaderboard-list');if(leaderboard.pending)return;if(Date.now()-leaderboard.last<15000)return;leaderboard.pending=true;try{const r=await fetch('/api/leaderboard');if(!r.ok)throw Error();const data=await r.json();leaderboard.last=Date.now();box.replaceChildren();if(!data.profiles.length){box.textContent='No profile views yet. Be the first to visit Koni.';box.classList.add('muted');return;}box.classList.remove('muted');for(const [i,p] of data.profiles.entries()){const a=document.createElement('a');a.className='leader-row';a.href='/'+encodeURIComponent(p.slug);const rank=document.createElement('span');rank.className='rank';rank.textContent=i+1;const avatar=document.createElement('span');avatar.className='leader-avatar';const img=document.createElement('img');img.src=p.avatar;img.alt='';avatar.append(img);if(p.decoration){const frame=document.createElement('img');frame.className='avatar-decoration';frame.src=p.decoration;frame.alt='';frame.setAttribute('aria-hidden','true');frame.decoding='async';avatar.append(frame);}const name=document.createElement('strong');name.textContent=p.name;const views=document.createElement('span');views.className='views';views.textContent=p.views.toLocaleString()+(p.views===1?' view':' views');a.append(rank,avatar,name,views);box.append(a);}if(currentTab.id==='leaderboard-tab')revealPanel(document.getElementById('leaderboard-panel'));}catch{box.textContent='Leaderboard is temporarily unavailable.';box.classList.add('muted');}finally{leaderboard.pending=false;}}
 leaderboard.last=0;leaderboard.pending=false;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let effectsChoice=null;try{effectsChoice=localStorage.getItem('tourn-effects');}catch{}
-const motionPreference={matches:effectsChoice==='off'||(effectsChoice!=='on'&&systemMotion.matches),addEventListener:(...args)=>systemMotion.addEventListener(...args)};
+// Current motion follows the OS preference, not an obsolete saved effects toggle.
+const motionPreference={get matches(){return systemMotion.matches;}};
+
 document.documentElement.dataset.effects=motionPreference.matches?'off':'on';
 
 const nav=document.querySelector('nav');
@@ -17,8 +18,8 @@ const panelEntrances=new WeakMap();
 function revealPanel(panel,delay=0){
  (panelEntrances.get(panel)||[]).forEach(animation=>animation.cancel());
  if(motionPreference.matches)return;
- const elements=[...panel.querySelectorAll('h1,.info-copy,.info-countdown h2,.countdown>div,#launch-date,.profile-link,.projects-heading>p,.project-kicker,.project-card h2,.project-description,.project-features li,.discord-preview,.leaderboard-heading>span,.leader-row,.leaderboard-note,#leaderboard-list>.muted')];
- const animations=elements.map((element,index)=>element.animate([{opacity:0,transform:'translateY(17px)'},{opacity:1,transform:'translateY(0)'}],{duration:650,delay:delay+Math.min(index*38,680),easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
+ const elements=[...panel.querySelectorAll('h1,.info-copy,.info-countdown h2,.countdown>div,.countdown>b,#launch-date,.profile-link,.discord-preview,.discord-server-icon,.discord-titlebar,.server-marquee,.discord-counts,.leaderboard-heading>span,#leaderboard-list,.leaderboard-note')];
+ const animations=elements.map((element,index)=>element.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0)'}],{duration:800,delay:delay+Math.min(index*55,660),easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
  panelEntrances.set(panel,animations);
 }
 async function select(tab,focus=false){
@@ -36,7 +37,7 @@ async function select(tab,focus=false){
  }}finally{switching=false;}
 }
 if(!motionPreference.matches){
- document.querySelectorAll('.wordmark,.tagline,nav,footer,.music-control').forEach((el,index)=>el.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'translateY(0)'}],{duration:800,delay:index*85,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
+ document.querySelectorAll('.wordmark,.tagline,nav button,footer>*,.music-control').forEach((el,index)=>el.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],{duration:800,delay:index*85,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
  revealPanel(document.getElementById('info-panel'),200);
 }
 
