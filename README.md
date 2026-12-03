@@ -43,4 +43,4 @@ Add `deceive.wtf` and `www.deceive.wtf` to the existing Vercel project and apply
 
 ## Projects
 
-The default tab is info, followed by projects and leaderboard. Projects show Watchme and Ivera in opposite monochrome cards. `/api/projects` reads the two fixed Discord invites with approximate member/presence counts, cached for five minutes. No bot token is required. Unavailable counts are shown as unavailable rather than seeded numbers.
+The default tab is info, followed by projects and leaderboard. Projects show Watchme and Ivera as background-free text columns with glowing headings and compact 86px Discord artwork banners. Scrolling feature details pause on hover/focus and respect reduced-motion and effects settings. Guild icons and banner artwork are served locally. `/api/projects` reads the two fixed Discord invites with approximate member/presence counts, cached for five minutes. No bot token is required. Unavailable counts are shown as unavailable rather than seeded numbers.
