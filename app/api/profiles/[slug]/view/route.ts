@@ -1,13 +1,15 @@
-import {env} from "cloudflare:workers";import {profiles} from "../../../../../lib/tourn-config";import {sign,verifySession} from "../../../../../lib/security";
+import {env} from "@/lib/runtime";import {profiles} from "../../../../../lib/tourn-config";import {sign,verifySession} from "../../../../../lib/security";
 export async function POST(request:Request,context:{params:Promise<{slug:string}>}){
  const {slug}=await context.params;if(!profiles.some(p=>p.slug===slug))return Response.json({error:"Profile not found"},{status:404});
- if(request.headers.get("origin")!==new URL(request.url).origin)return Response.json({error:"Invalid origin"},{status:403});
+ const origin=new URL(request.url);origin.host=request.headers.get("host")||origin.host;
+ if(process.env.VERCEL && request.headers.get("x-forwarded-proto")==="https")origin.protocol="https:";
+ if(request.headers.get("origin")!==origin.origin)return Response.json({error:"Invalid origin"},{status:403});
  const site=request.headers.get("sec-fetch-site");if(site&&site!=="same-origin"&&site!=="none")return Response.json({error:"Invalid origin"},{status:403});
  if(request.body){const reader=request.body.getReader();try{const first=await reader.read();if(first.value?.byteLength)return Response.json({error:"Request body not accepted"},{status:400});}finally{await reader.cancel();}}
  try{
  const now=Date.now(),window=Math.floor(now/60000),day=Math.floor(now/86400000);
- // Cloudflare supplies this header. Retain only a daily keyed digest, never the IP.
- const client=request.headers.get("cf-connecting-ip")||"local-preview";
+ // Use the hosting provider's client address; retain only a daily keyed digest.
+ const client=process.env.VERCEL ? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown" : request.headers.get("cf-connecting-ip")||"local-preview";
  const key=await sign(`rate:${day}:${client}`);
  const limit=await env.DB.prepare("INSERT INTO view_rate_limits (key,window,attempts) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window=excluded.window THEN attempts+1 ELSE 1 END,window=excluded.window RETURNING attempts").bind(key,window).first();
  if(Number(limit?.attempts)>30)return Response.json({error:"Too many requests"},{status:429,headers:{"Retry-After":"60","Cache-Control":"no-store"}});

@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers";
+import { env } from "@/lib/runtime";
 const encoder=new TextEncoder();
 export async function signingKey(){const secret=(env as unknown as Record<string,string>).VIEW_SESSION_SECRET;if(!secret||secret.length<32)throw new Error("Session secret unavailable");return crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);}
 export const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
