@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 182" fill="#ddd">
+  <defs>
+    <filter id="ink" x="-5%" y="-6%" width="110%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="3" result="grain" seed="14"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.4"/>
+    </filter>
+  </defs>
+  <g filter="url(#ink)">
+    <path d="M89 2 85 66 101 53 92 75 140 68 124 77 148 79 91 86 79 179 75 152 78 97 58 111 67 91 16 101 28 91 8 91 74 77 79 39 75 43Z"/>
+    <path fill-rule="evenodd" d="M34 133 61 82 97 42 128 55 132 78 95 117ZM48 122 91 107 121 76 118 61 99 54 69 85Z"/>
+    <g transform="translate(164 66) skewX(-7)">
+      <!-- Angular, hand-cut lettering for deceive.wtf -->
+      <path d="M0 3 15 0 34 13 34 31 11 50 2 47ZM10 11 12 38 25 27 25 17Z" fill-rule="evenodd"/>
+      <path id="e" d="M41 4 69 0 62 9 50 13 50 21 65 17 60 26 50 30 51 38 70 32 62 43 42 49Z"/>
+      <path d="M108 5 100 15 92 12 82 23 85 36 105 30 96 43 82 48 72 27 77 14 93 1Z"/>
+      <use href="#e" x="70"/>
+      <path d="M149 5 159 0 156 45 149 49Z M166 4 175 1 183 34 196 0 205 -4 185 47 177 51Z"/>
+      <use href="#e" x="167"/>
+      <path d="m245 39 6 -4 6 6 -6 8 -7 -3Z M262 3 270 -1 278 32 285 15 292 29 301 2 311 -3 295 48 286 39 279 51 271 45Z M310 10 349 -1 344 10 333 13 330 53 323 45 323 16 311 20Z M354 6 388 -4 381 7 365 13 364 22 382 17 375 27 364 32 361 57 354 48Z"/>
+    </g>
+  </g>
+</svg>
