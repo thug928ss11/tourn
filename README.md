@@ -40,3 +40,7 @@ Use Node 22. Run `npm install`, then `npm run dev`. For a local backend set `DAT
 ## Domain
 
 Add `deceive.wtf` and `www.deceive.wtf` to the existing Vercel project and apply the DNS records Vercel displays. The code rename does not register a domain or change DNS. Keep the existing Railway application hostname. Existing session cookies and effects preferences retain their internal names to preserve compatibility. The Discord invite stays unchanged because renaming the site does not create a new invite.
+
+## Projects
+
+The default tab is info, followed by projects and leaderboard. Projects show Watchme and Ivera in opposite monochrome cards. `/api/projects` reads the two fixed Discord invites with approximate member/presence counts, cached for five minutes. No bot token is required. Unavailable counts are shown as unavailable rather than seeded numbers.
