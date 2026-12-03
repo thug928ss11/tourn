@@ -7,14 +7,14 @@ const profiles = new Map<string, Profile>();
 let refreshAfter = 0;
 let refreshing: Promise<void> | undefined;
 
-async function refresh(token: string) {
+async function refresh() {
   const results = await Promise.allSettled(contributors.map(async id => {
-    const response = await fetch(`https://discord.com/api/v10/users/${id}`, {
-      headers: { Authorization: `Bot ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(5500),
+    const response = await fetch(`https://discord-lookup.lookupbotdc.workers.dev/search/${id}`, {
+      cache: 'no-store', signal: AbortSignal.timeout(5500),
     });
     if (!response.ok) throw new Error('Discord unavailable');
-    const user = await response.json();
-    if (user.id !== id || typeof user.username !== 'string') throw new Error('Invalid Discord user');
+    const { user } = await response.json();
+    if (user?.id !== id || typeof user.username !== 'string') throw new Error('Invalid Discord user');
     const cdn = 'https://cdn.discordapp.com';
     const defaultIndex = user.discriminator === '0'
       ? Number((BigInt(id) >> BigInt(22)) % BigInt(6))
@@ -30,10 +30,8 @@ async function refresh(token: string) {
 export async function GET(request: Request) {
   const proxied = await proxyToBackend(request);
   if (proxied) return proxied;
-  const token = process.env.DISCORD_BOT_TOKEN;
-  if (!token) return Response.json({ error: 'Discord profiles are not configured' }, { status: 503 });
   if (Date.now() >= refreshAfter) {
-    refreshing ??= refresh(token).finally(() => { refreshing = undefined; });
+    refreshing ??= refresh().finally(() => { refreshing = undefined; });
     await refreshing;
   }
   return Response.json({ profiles: [...profiles.values()] }, { status: profiles.size ? 200 : 503 });

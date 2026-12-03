@@ -11,7 +11,6 @@ deceive.wtf countdown and Koni bio-link profile. Frontend on Vercel; API and Pos
 | --- | --- |
 | `DATABASE_URL` | Reference the Postgres service's `DATABASE_URL`, e.g. `${{Postgres.DATABASE_URL}}`. Use the actual service name. |
 | `FRONTEND_ORIGIN` | Your full frontend origin, e.g. `https://deceive.wtf`, without a path. |
-| `DISCORD_BOT_TOKEN` | Discord application bot token for contributor avatars and display names. Set on the Railway application service. |
 | `VIEW_SESSION_SECRET` | A random secret of at least 32 characters. Railway only; Vercel does not need this secret. |
 
 Generate the secret with a password manager and save it in Railway's variables, not Git.
@@ -49,3 +48,5 @@ The default tab is info, followed by projects and leaderboard. Projects contains
 ## Page motion and audio
 
 The page is a fixed full-viewport grid with an independently sized tab stage. Body scrolling is disabled and tabs are centered in the stage, so inactive content cannot increase page height. Element entrances use staggered transforms/opacity. The supplied track is served at `/16-lines.mp3`; playback is attempted at 25% volume, then retried on a user gesture if autoplay is blocked. A fixed speaker button reveals the volume slider on hover, focus, or touch. Volume/mute preferences persist locally. Entrances and the continuously orbiting SVG light around the larger speaker icon respect the OS reduced-motion preference. Old saved effects toggles no longer disable them.
+
+Contributor avatars and display names use the public [Discord Lookup API](https://disc-lookup.vercel.app/docs). The Railway handler caches successful lookups for five minutes. No Discord token is required.
