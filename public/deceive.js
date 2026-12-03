@@ -9,11 +9,7 @@ const motionPreference={get matches(){return systemMotion.matches;}};
 
 document.documentElement.dataset.effects=motionPreference.matches?'off':'on';
 
-const nav=document.querySelector('nav');
-const underline=document.createElement('span');underline.className='tab-underline';underline.ariaHidden='true';nav.append(underline);
 let currentTab=tabs[0],desiredTab=tabs[0],switching=false;
-function positionUnderline(){const selected=tabs.find(t=>t.ariaSelected==='true')||currentTab;underline.style.width=selected.offsetWidth+'px';underline.style.transform='translateX('+selected.offsetLeft+'px)';}
-new ResizeObserver(positionUnderline).observe(nav);positionUnderline();
 const panelEntrances=new WeakMap();
 function revealPanel(panel,delay=0){
  (panelEntrances.get(panel)||[]).forEach(animation=>animation.cancel());
@@ -30,7 +26,7 @@ async function select(tab,focus=false){
   if(!motionPreference.matches)await outgoing.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in'}).finished;
   const next=desiredTab;outgoing.hidden=true;
   for(const t of tabs){const on=t===next;t.ariaSelected=String(on);t.tabIndex=on?0:-1;}
-  currentTab=next;positionUnderline();
+  currentTab=next;
   const incoming=document.getElementById(next.getAttribute('aria-controls'));incoming.hidden=false;revealPanel(incoming);
   if(next.id==='leaderboard-tab')leaderboard();
   if(next.id==='projects-tab')loadProjects();
@@ -75,7 +71,7 @@ async function loadProjects(){
  function gesture(event){if(control.contains(event.target))return;if(audio.paused&&!audio.muted)start();}
  document.addEventListener('pointerdown',gesture,{passive:true});
  document.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')gesture(event);});
- mute.addEventListener('click',event=>{if(event.detail===0||matchMedia('(hover:none)').matches)control.dataset.expanded=control.dataset.expanded==='true'?'false':'true';if(audio.paused){audio.muted=false;if(audio.volume===0){audio.volume=.25;slider.value='25';}start();}else audio.muted=!audio.muted;try{localStorage.setItem('deceive-audio-muted',String(audio.muted));}catch{}sync();});
+ mute.addEventListener('click',event=>{if(event.pointerType==='touch'||matchMedia('(hover:none)').matches)control.dataset.expanded=control.dataset.expanded==='true'?'false':'true';if(audio.paused){audio.muted=false;if(audio.volume===0){audio.volume=.25;slider.value='25';}start();}else audio.muted=!audio.muted;try{localStorage.setItem('deceive-audio-muted',String(audio.muted));}catch{}sync();});
  slider.addEventListener('input',()=>{audio.volume=Number(slider.value)/100;audio.muted=audio.volume===0;try{localStorage.setItem('deceive-audio-volume',String(audio.volume));localStorage.setItem('deceive-audio-muted',String(audio.muted));}catch{}if(audio.paused&&!audio.muted)start();sync();});
  document.addEventListener('pointerdown',event=>{if(!control.contains(event.target))control.dataset.expanded='false';},{passive:true});
  audio.addEventListener('play',sync);audio.addEventListener('pause',sync);audio.addEventListener('volumechange',sync);audio.addEventListener('error',()=>{status.textContent='Music is temporarily unavailable.';sync();});
