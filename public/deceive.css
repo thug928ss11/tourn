@@ -1,6 +1,6 @@
 * {box-sizing:border-box}
 html,body {margin:0;height:100%;overflow:hidden;overscroll-behavior:none;color-scheme:dark}
-body {background:#0c0c0c;color:#c5c5c5;font:13px/1.75 "Courier New",monospace}
+body {isolation:isolate;background:#0c0c0c;color:#c5c5c5;font:13px/1.75 "Courier New",monospace}
 button,input {font:inherit}
 a {color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible {outline:2px solid #ddd;outline-offset:2px}
@@ -119,7 +119,7 @@ footer {position:fixed;bottom:8px;left:16px;right:16px;display:flex;justify-cont
 
 .site-backdrop {
   position:fixed;inset:0;width:100%;height:100%;object-fit:cover;
-  z-index:-1;opacity:.22;filter:grayscale(1);pointer-events:none;
+  z-index:-1;opacity:.34;filter:grayscale(1);pointer-events:none;
 }
 .discord-preview {background:#101010;border:1px solid #ffffff27}
 .discord-artwork {
@@ -130,7 +130,6 @@ footer {position:fixed;bottom:8px;left:16px;right:16px;display:flex;justify-cont
   background:linear-gradient(115deg,#272331e8,#101012df);
   border:1px solid #cfb8ff24;border-radius:10px;
 }
-@media(prefers-reduced-motion:reduce) {.site-backdrop {display:none}}
 @media(prefers-reduced-motion:no-preference) {
   .site-backdrop {animation:backdrop-arrive 1.2s ease-out backwards}
   .wordmark, nav, footer, .music-control, .info-intro, .info-countdown {

@@ -2,6 +2,18 @@ const fallbackLaunch='2026-12-22T07:55:35Z';let launch=Date.parse(fallbackLaunch
 function tick(){let n=Math.max(0,Math.floor((launch-Date.now())/1000));for(const [id,size] of [['days',86400],['hours',3600],['minutes',60],['seconds',1]]){document.getElementById(id).textContent=String(Math.floor(n/size)).padStart(2,'0');n%=size;}if(launch<=Date.now())document.querySelector('#countdown-status').textContent='the wait is over.';}tick();setInterval(()=>{if(!document.hidden)tick()},1000);
 fetch('/api/config').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{launch=Date.parse(d.launchAt);tick()}).catch(()=>{});
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const backdrop=document.querySelector('.site-backdrop');
+function syncBackdropMotion(){
+ if(systemMotion.matches){
+  backdrop.autoplay=false;
+  backdrop.pause();
+ }else{
+  backdrop.autoplay=true;
+  backdrop.play().catch(()=>{});
+ }
+}
+syncBackdropMotion();
+systemMotion.addEventListener('change',syncBackdropMotion);
 // Current motion follows the OS preference, not an obsolete saved effects toggle.
 const motionPreference={get matches(){return systemMotion.matches;}};
 
