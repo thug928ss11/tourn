@@ -1,7 +1,7 @@
 const fallbackLaunch='2026-12-22T07:55:35Z';let launch=Date.parse(fallbackLaunch);const tabs=[...document.querySelectorAll('[role=tab]')];
 function tick(){let n=Math.max(0,Math.floor((launch-Date.now())/1000));for(const [id,size] of [['days',86400],['hours',3600],['minutes',60],['seconds',1]]){document.getElementById(id).textContent=String(Math.floor(n/size)).padStart(2,'0');n%=size;}if(launch<=Date.now())document.querySelector('#countdown-status').textContent='the wait is over.';}tick();setInterval(()=>{if(!document.hidden)tick()},1000);
 fetch('/api/config').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{launch=Date.parse(d.launchAt);tick()}).catch(()=>{});
-async function leaderboard(){const box=document.querySelector('#leaderboard-list');if(leaderboard.pending)return;if(Date.now()-leaderboard.last<15000)return;leaderboard.pending=true;try{const r=await fetch('/api/leaderboard');if(!r.ok)throw Error();const data=await r.json();leaderboard.last=Date.now();box.replaceChildren();if(!data.profiles.length){box.textContent='No profile views yet. Be the first to visit Koni.';box.classList.add('muted');return;}box.classList.remove('muted');for(const [i,p] of data.profiles.entries()){const a=document.createElement('a');a.className='leader-row';a.href='/'+encodeURIComponent(p.slug);const rank=document.createElement('span');rank.className='rank';rank.textContent=i+1;const avatar=document.createElement('span');avatar.className='leader-avatar';const img=document.createElement('img');img.src=p.avatar;img.alt='';avatar.append(img);if(p.decoration){const frame=document.createElement('img');frame.className='avatar-decoration';frame.src=p.decoration;frame.alt='';frame.setAttribute('aria-hidden','true');frame.decoding='async';avatar.append(frame);}const name=document.createElement('strong');name.textContent=p.name;const views=document.createElement('span');views.className='views';views.textContent=p.views.toLocaleString()+(p.views===1?' view':' views');a.append(rank,avatar,name,views);box.append(a);}if(currentTab.id==='leaderboard-tab')revealPanel(document.getElementById('leaderboard-panel'));}catch{box.textContent='Leaderboard is temporarily unavailable.';box.classList.add('muted');}finally{leaderboard.pending=false;}}
+async function leaderboard(){const box=document.querySelector('#leaderboard-list');if(leaderboard.pending)return;if(Date.now()-leaderboard.last<15000)return;leaderboard.pending=true;try{const r=await fetch('/api/leaderboard');if(!r.ok)throw Error();const data=await r.json();leaderboard.last=Date.now();box.replaceChildren();if(!data.profiles.length){box.textContent='No profile views yet. Be the first to visit Koni.';box.classList.add('muted');return;}box.classList.remove('muted');for(const [i,p] of data.profiles.entries()){const a=document.createElement('a');a.className='leader-row';a.href='/'+encodeURIComponent(p.slug);const rank=document.createElement('span');rank.className='rank';rank.textContent=i+1;const avatar=document.createElement('span');avatar.className='leader-avatar';const img=document.createElement('img');img.src=p.avatar;img.alt='';avatar.append(img);if(p.decoration){const frame=document.createElement('img');frame.className='avatar-decoration';frame.src=p.decoration;frame.alt='';frame.setAttribute('aria-hidden','true');frame.decoding='async';avatar.append(frame);}const name=document.createElement('strong');name.textContent=p.name;const views=document.createElement('span');views.className='views';views.textContent=p.views.toLocaleString()+(p.views===1?' view':' views');a.append(rank,avatar,name,views);box.append(a);}}catch{box.textContent='Leaderboard is temporarily unavailable.';box.classList.add('muted');}finally{leaderboard.pending=false;}}
 leaderboard.last=0;leaderboard.pending=false;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // Current motion follows the OS preference, not an obsolete saved effects toggle.
@@ -14,8 +14,11 @@ const panelEntrances=new WeakMap();
 function revealPanel(panel,delay=0){
  (panelEntrances.get(panel)||[]).forEach(animation=>animation.cancel());
  if(motionPreference.matches)return;
- const elements=[...panel.querySelectorAll('h1,.info-copy,.info-countdown h2,.countdown>div,.countdown>b,#launch-date,.profile-link,.discord-preview,.discord-server-icon,.discord-titlebar,.server-marquee,.discord-counts,.leaderboard-heading>span,#leaderboard-list,.leaderboard-note')];
- const animations=elements.map((element,index)=>element.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0)'}],{duration:800,delay:delay+Math.min(index*55,660),easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}));
+ const elements=panel.querySelectorAll('.info-intro,.info-countdown,.discord-preview,.leaderboard-heading,.standings');
+ const animations=Array.from(elements,(element,index)=>element.animate(
+  [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],
+  {duration:360,delay:delay+index*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}
+ ));
  panelEntrances.set(panel,animations);
 }
 async function select(tab,focus=false){
@@ -23,7 +26,7 @@ async function select(tab,focus=false){
  try{while(currentTab!==desiredTab){
   const outgoing=document.getElementById(currentTab.getAttribute('aria-controls'));
   (panelEntrances.get(outgoing)||[]).forEach(animation=>animation.cancel());
-  if(!motionPreference.matches)await outgoing.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in'}).finished;
+  if(!motionPreference.matches)await outgoing.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-7px)'}],{duration:130,easing:'ease-in'}).finished;
   const next=desiredTab;outgoing.hidden=true;
   for(const t of tabs){const on=t===next;t.ariaSelected=String(on);t.tabIndex=on?0:-1;}
   currentTab=next;
