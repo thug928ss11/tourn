@@ -1,1 +1,0 @@
-import html from "../../content/koni";import {htmlResponse} from "../../lib/security";export function GET(){return htmlResponse(html)}
