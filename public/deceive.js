@@ -8,30 +8,15 @@ const motionPreference={get matches(){return systemMotion.matches;}};
 document.documentElement.dataset.effects=motionPreference.matches?'off':'on';
 
 let currentTab=tabs[0],desiredTab=tabs[0],switching=false;
-const panelEntrances=new WeakMap();
-function riseIntoFocus(element,delay){
- const compact=motionPreference.matches;
- return element.animate([
-  {opacity:0,filter:compact?'blur(2px)':'blur(7px)',transform:compact?'translateY(2px)':'translateY(16px)'},
-  {opacity:1,filter:'blur(0)',transform:'translateY(0)'}
- ],{duration:compact?220:620,delay:compact?0:delay,easing:'cubic-bezier(.18,.76,.22,1)',fill:'backwards'});
-}
-function revealPanel(panel,delay=0){
- (panelEntrances.get(panel)||[]).forEach(animation=>animation.cancel());
- const elements=panel.querySelectorAll('.info-intro,.info-countdown,.discord-preview,.person-card');
- const animations=Array.from(elements,(element,index)=>riseIntoFocus(element,delay+index*45));
- panelEntrances.set(panel,animations);
-}
 async function select(tab,focus=false){
  desiredTab=tab;if(focus)tab.focus();if(switching)return;switching=true;
  try{while(currentTab!==desiredTab){
   const outgoing=document.getElementById(currentTab.getAttribute('aria-controls'));
-  (panelEntrances.get(outgoing)||[]).forEach(animation=>animation.cancel());
   if(!motionPreference.matches)await outgoing.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-7px)'}],{duration:130,easing:'ease-in'}).finished;
   const next=desiredTab;outgoing.hidden=true;
   for(const t of tabs){const on=t===next;t.ariaSelected=String(on);t.tabIndex=on?0:-1;}
   currentTab=next;
-  const incoming=document.getElementById(next.getAttribute('aria-controls'));incoming.hidden=false;revealPanel(incoming);
+  const incoming=document.getElementById(next.getAttribute('aria-controls'));incoming.hidden=false;
   if(next.id==='projects-tab')loadProjects();
   if(next.id==='contributors-tab')loadContributors();
  }}finally{switching=false;}
@@ -42,6 +27,7 @@ let nextContributorFetch = 0;
 const contributorsTab = document.getElementById('contributors-tab');
 contributorsTab.addEventListener('pointerenter', loadContributors);
 contributorsTab.addEventListener('focus', loadContributors);
+window.addEventListener('load', loadContributors, { once: true });
 async function loadContributors() {
  if (Date.now() < nextContributorFetch) return;
  nextContributorFetch = Date.now() + 60000;
