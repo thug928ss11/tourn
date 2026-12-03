@@ -1,0 +1,2 @@
+export const launchAt="2026-12-22T07:55:35Z";
+export const profiles=[{slug:"koni",name:"Koni",bio:"founder of ivera/deceive",avatar:"/koni-avatar.jpg",decoration:"/devil-decoration.png",discordId:"1573191276273344532",decorationAsset:"a_b4dcf63b6af2e20cba91af61c0e3a8a7",socials:{discord:"https://discord.com/users/1573191276273344532",tiktok:"https://www.tiktok.com/@teenagehatestory",roblox:"https://www.roblox.com/users/1571989290/profile"}}];

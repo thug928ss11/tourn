@@ -2,4 +2,4 @@ Selected Discord Devil avatar decoration
 Asset: a_b4dcf63b6af2e20cba91af61c0e3a8a7
 Source: https://cdn.discordapp.com/avatar-decoration-presets/a_b4dcf63b6af2e20cba91af61c0e3a8a7.png?size=240&passthrough=true
 Catalog label: Devil (wickstudio/Discord-Avatar-Decoration-Bot effects.json)
-Served locally as /devil-decoration.png to preserve the self-only content security policy and avoid third-party requests from visitors. This selects a frame on Tourn; it does not change the Discord account or claim a live account sync.
+Served locally as /devil-decoration.png to preserve the self-only content security policy and avoid third-party requests from visitors. This selects a frame on deceive.wtf; it does not change the Discord account or claim a live account sync.

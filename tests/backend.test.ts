@@ -52,7 +52,7 @@ test('frontend proxy works without Vercel variables, keeps cookies and handles o
     assert.ok(response?.headers.get('set-cookie')?.includes('HttpOnly; Secure; SameSite=Strict'));
     assert.deepEqual(await response?.json(), {views: 1});
     assert.equal(validOrigin(new Request('https://backend.example/api', {headers: {origin: 'https://evil.example'}})), false);
-    for (const origin of ['https://tourn.lol', 'https://www.tourn.lol']) {
+    for (const origin of ['https://deceive.wtf', 'https://www.deceive.wtf', 'https://tourn.lol', 'https://www.tourn.lol']) {
       assert.equal(validOrigin(new Request('https://backend.example/api', {headers: {origin}})), true);
     }
     globalThis.fetch = async () => { throw new Error('offline'); };

@@ -1,6 +1,6 @@
 import { database } from "@/lib/database";
 import { proxyToBackend } from "@/lib/backend";
-import { profiles } from "@/lib/tourn-config";
+import { profiles } from "@/lib/deceive-config";
 export async function GET(request: Request) {
   const proxied = await proxyToBackend(request);
   if (proxied) return proxied;

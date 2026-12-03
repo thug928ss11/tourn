@@ -1,4 +1,4 @@
-import {database} from "@/lib/database";import {proxyToBackend,validOrigin,clientAddress} from "@/lib/backend";import {profiles} from "../../../../../lib/tourn-config";import {sign,verifySession} from "../../../../../lib/security";
+import {database} from "@/lib/database";import {proxyToBackend,validOrigin,clientAddress} from "@/lib/backend";import {profiles} from "../../../../../lib/deceive-config";import {sign,verifySession} from "../../../../../lib/security";
 export async function POST(request:Request,context:{params:Promise<{slug:string}>}){
  const {slug}=await context.params;if(!profiles.some(p=>p.slug===slug))return Response.json({error:"Profile not found"},{status:404});
  if(!validOrigin(request))return Response.json({error:"Invalid origin"},{status:403});
