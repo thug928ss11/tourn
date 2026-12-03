@@ -1,2 +1,16 @@
-import {env} from "@/lib/runtime";import {profiles} from "../../../lib/tourn-config";
-export async function GET(){try{const result=await env.DB.prepare("SELECT profile,COUNT(*) AS views FROM profile_views GROUP BY profile ORDER BY views DESC, profile ASC LIMIT 50").all();return Response.json({profiles:result.results.map((row:any)=>({...profiles.find(p=>p.slug===row.profile),views:Number(row.views)})).filter((p:any)=>p.slug)},{headers:{"Cache-Control":"no-store"}})}catch{return Response.json({error:"Leaderboard unavailable"},{status:503})}}
+import { database } from "@/lib/database";
+import { proxyToBackend } from "@/lib/backend";
+import { profiles } from "@/lib/tourn-config";
+export async function GET(request: Request) {
+  const proxied = await proxyToBackend(request);
+  if (proxied) return proxied;
+  try {
+    const rows = await database.leaderboard();
+    return Response.json({ profiles: rows.flatMap(row => {
+      const profile = profiles.find(p => p.slug === row.profile);
+      return profile ? [{ ...profile, views: Number(row.views) }] : [];
+    }) }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ error: "Leaderboard unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+}

@@ -1,28 +1,44 @@
 # Tourn
-Tourn waitlist and bio-link profiles. `/koni` retains the animated entry, profile, music, volume controls and social links. Homepage loads without a click gate.
 
-The countdown ends at `2026-12-22T07:55:35Z`; update `lib/tourn-config.ts` and the fallback in `public/tourn.js` together.
+Tourn countdown and Koni bio-link profile. Frontend on Vercel; API and Postgres on Railway.
 
-## Backend
-Cloudflare Worker with D1 (`DB`). Schema is in `db/schema.ts`; generated migrations are applied by Sites when publishing. API: GET `/api/config`, GET `/api/leaderboard`, POST `/api/profiles/koni/view`. Profile views count once per HttpOnly browser session cookie; they are not verified unique people. No IP addresses or emails are stored. The view endpoint only accepts same-origin browser requests. This is a first counter implementation, not a bot-proof analytics system. Cookie clearing or separate browser sessions can add counts.
+## Connect Railway to Vercel
 
-Profile creation and editing/authentication are not yet implemented. Only the provided Koni profile exists. No sample views are seeded.
+1. In Railway, create Postgres and an application service from this repository, branch `main`.
+2. In the **application service**, add:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Reference the Postgres service's `DATABASE_URL`, e.g. `${{Postgres.DATABASE_URL}}`. Use the actual service name. |
+| `FRONTEND_ORIGIN` | Your full frontend origin, e.g. `https://tourn.lol`, without a path. |
+| `VIEW_SESSION_SECRET` | A random secret of at least 32 characters. Use exactly the same secret in Vercel. |
+
+Generate the secret with a password manager and paste it into each platform's secret variables, not Git.
+
+3. Deploy the Railway application. `railway.json` sets build, migrations/start, and health check commands. Railway supplies `PORT`. Startup creates tables without deleting existing records. Generate an HTTPS domain for this application in Railway Networking.
+4. In **Vercel**, add:
+
+| Variable | Value |
+| --- | --- |
+| `BACKEND_URL` | The Railway application HTTPS origin, e.g. `https://your-backend.up.railway.app`, not the Postgres address. |
+| `VIEW_SESSION_SECRET` | Exactly the same secret as Railway. |
+
+5. Redeploy Vercel after setting variables. Use `npm run build`, Next.js preset, output `.next`.
+
+Leave `BACKEND_URL` unset on Railway so it handles requests itself. Only Railway receives `DATABASE_URL`; Postgres stays on the private network. No Cloudflare variables are used.
+
+## Request flow
+
+The browser calls same-origin `/api/...` on Vercel. Route handlers forward to Railway with the session cookie and a signed client address. Railway reads/writes Postgres; Vercel relays responses and host-only cookies. No browser CORS configuration is needed. Only the exact `FRONTEND_ORIGIN` and backend origin may record views.
+
+The countdown ends at `2026-12-22T07:55:35Z`. Update `lib/tourn-config.ts` and the fallback in `public/tourn.js` together. APIs: `/api/config`, `/api/leaderboard`, `/api/profiles/koni`, POST `/api/profiles/koni/view`, and `/api/health`.
+
+Signed HttpOnly, Secure, SameSite=Strict cookies count each profile once per session. View requests reject cross-origin writes and nonempty payloads, and are limited to 30/minute per daily HMAC of the client address. Raw addresses are not stored. This counts sessions, not verified unique people. Profile creation/editing are not implemented.
+
+Existing Cloudflare/D1 counts are not copied into Postgres; the new database starts empty.
 
 ## Development
-`npm run dev` starts local preview. `npm run db:generate` generates migrations. Build with the Sites build helper; apply migrations to the local D1 database before testing.
 
-## Security
-Inline scripts are hash-allowlisted by CSP. Signed session cookies prevent forged session IDs. View writes require same-origin requests and empty bodies, with 30 requests/minute per daily HMAC of the Cloudflare client address. Raw addresses are not stored. Rate-limit digests expire after five minutes of inactivity. Cookies use HttpOnly, Secure and SameSite=Strict. This mitigates casual count manipulation; it does not prove unique humans or replace bot protection.
+Use Node 22. Run `npm install`, then `npm run dev`. For a local backend set `DATABASE_URL` to a test Postgres instance and `VIEW_SESSION_SECRET` in `.env.local`; supply the database variable to `npm run db:migrate` too. For a local frontend using Railway, set `BACKEND_URL` and the shared secret, and configure the test backend to allow its local frontend origin.
 
-## Vercel
-
-Vercel uses the Next.js preset, `npm run build`, and `.next` output. Node 22 is pinned.
-`npm run dev` and `npm start` run Next.js. Cloudflare/Sites commands remain available as `dev:sites`, `build:sites`, and `start:sites`.
-
-For views and leaderboard, configure these server-only Vercel environment variables:
-- `VIEW_SESSION_SECRET`: a random secret of at least 32 characters.
-- `CLOUDFLARE_ACCOUNT_ID`: the account owning the D1 database.
-- `CLOUDFLARE_D1_DATABASE_ID`: a D1 database with the migrations in `drizzle/` applied.
-- `CLOUDFLARE_D1_API_TOKEN`: an API token with D1 read/write permission on that account.
-
-Without database configuration, the pages still load and the analytics endpoints return 503. Existing managed Sites database credentials are not automatically available to Vercel. Use a D1 database you control, or keep the Cloudflare-hosted deployment for analytics. Never put these values in public environment variables or commit them.
+`npm test` checks Postgres SQL in an isolated PGlite database and verifies the proxy, signatures, and cookies. `npm run build` checks the production Next.js build. `npm start` runs it; Railway uses `npm run start:railway` to migrate first.

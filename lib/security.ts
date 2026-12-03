@@ -1,8 +1,8 @@
-import { env } from "@/lib/runtime";
 const encoder=new TextEncoder();
-export async function signingKey(){const secret=(env as unknown as Record<string,string>).VIEW_SESSION_SECRET;if(!secret||secret.length<32)throw new Error("Session secret unavailable");return crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);}
+export async function signingKey(){const secret=process.env.VIEW_SESSION_SECRET;if(!secret||secret.length<32)throw new Error("Session secret unavailable");return crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);}
 export const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 export async function sign(value:string){return hex(await crypto.subtle.sign("HMAC",await signingKey(),encoder.encode(value)));}
+export async function verifySignature(value:string,signature:string){if(!/^[a-f0-9]{64}$/.test(signature))return false;const bytes=Uint8Array.from(signature.match(/../g)!,h=>parseInt(h,16));return crypto.subtle.verify("HMAC",await signingKey(),bytes,encoder.encode(value));}
 export async function verifySession(token:string){const match=/^([a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(token);if(!match)return null;const signature=Uint8Array.from(match[2].match(/../g)!,h=>parseInt(h,16));return await crypto.subtle.verify("HMAC",await signingKey(),signature,encoder.encode(match[1]))?match[1]:null;}
 const policyCache=new Map<string,Promise<string>>();
 export async function htmlResponse(html:string){
