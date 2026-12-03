@@ -1,24 +1,19 @@
-import { sign, verifySignature } from "./security";
+import { backendOrigin, frontendOrigins } from './backend-config';
 
 // Requests stay on the frontend origin; cookies never need a cross-site domain.
-export async function proxyToBackend(request: Request): Promise<Response | null> {
-  if (!process.env.BACKEND_URL) return null;
+export async function proxyToBackend(request: Request, destination = backendOrigin): Promise<Response | null> {
+  // Railway handles APIs itself; Vercel only relays requests and cookies.
+  if (process.env.RAILWAY_SERVICE_ID || process.env.DATABASE_URL) return null;
   try {
-    const backend = new URL(process.env.BACKEND_URL);
+    const backend = new URL(destination);
     const current = new URL(request.url);
-    if (!['https:', 'http:'].includes(backend.protocol) || backend.origin === current.origin) {
-      throw new Error("Invalid BACKEND_URL");
-    }
+    if (backend.origin === current.origin || backend.host === request.headers.get('host')) return null;
+    if (!['https:', 'http:'].includes(backend.protocol)) throw new Error('Invalid backend address');
     const headers = new Headers();
     for (const name of ['origin', 'cookie', 'sec-fetch-site', 'content-type']) {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
     }
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local-preview';
-    const timestamp = String(Date.now());
-    headers.set('x-tourn-client-ip', ip);
-    headers.set('x-tourn-timestamp', timestamp);
-    headers.set('x-tourn-signature', await sign(`${timestamp}:${request.method}:${current.pathname}:${ip}`));
     const response = await fetch(new URL(current.pathname + current.search, backend.origin), {
       method: request.method, headers, cache: 'no-store', redirect: 'manual',
       body: undefined,
@@ -40,15 +35,11 @@ export function validOrigin(request: Request) {
   url.host = request.headers.get('host') || url.host;
   if (request.headers.get('x-forwarded-proto') === 'https') url.protocol = 'https:';
   const origin = request.headers.get('origin');
-  return origin === url.origin || Boolean(process.env.FRONTEND_ORIGIN && origin === new URL(process.env.FRONTEND_ORIGIN).origin);
+  return origin === url.origin || Boolean(origin && frontendOrigins.includes(origin)) ||
+    Boolean(process.env.FRONTEND_ORIGIN && origin === new URL(process.env.FRONTEND_ORIGIN).origin);
 }
 
 export async function clientAddress(request: Request) {
-  const ip = request.headers.get('x-tourn-client-ip');
-  const timestamp = request.headers.get('x-tourn-timestamp') || '';
-  const signature = request.headers.get('x-tourn-signature') || '';
-  if (ip && Math.abs(Date.now() - Number(timestamp)) < 30000 &&
-      await verifySignature(`${timestamp}:${request.method}:${new URL(request.url).pathname}:${ip}`, signature)) return ip;
-  // Railway's proxy supplies the direct caller's address. Ignore unsigned custom headers.
-  return request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local-preview';
+  // Trust the ingress peer, never arbitrary browser-supplied client-IP headers.
+  return request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local-preview';
 }

@@ -7,11 +7,13 @@ export async function POST(request:Request,context:{params:Promise<{slug:string}
  const proxied=await proxyToBackend(request);if(proxied)return proxied;
  try{
  const now=Date.now(),window=Math.floor(now/60000),day=Math.floor(now/86400000);
- const client=await clientAddress(request);
- const key=await sign(`rate:${day}:${client}`);
- if(!await database.rateLimit(key,window))return Response.json({error:"Too many requests"},{status:429,headers:{"Retry-After":"60","Cache-Control":"no-store"}});
  const token=request.headers.get("cookie")?.match(/(?:^|;\s*)tourn_session=([^;]+)/)?.[1]||"";
- let session=await verifySession(token);const fresh=!session;session||=crypto.randomUUID();
+ let session=await verifySession(token);const fresh=!session;
+ const client=await clientAddress(request);
+ // Existing sessions get individual limits. New sessions share their ingress peer's limit.
+ const key=await sign(`rate:${day}:${session?`session:${session}`:`peer:${client}`}`);
+ if(!await database.rateLimit(key,window))return Response.json({error:"Too many requests"},{status:429,headers:{"Retry-After":"60","Cache-Control":"no-store"}});
+ session||=crypto.randomUUID();
  const views=await database.recordView(slug,session,now);
  const headers:Record<string,string>={"Cache-Control":"no-store"};if(fresh)headers["Set-Cookie"]=`tourn_session=${session}.${await sign(session)}; Path=/; HttpOnly; Secure; SameSite=Strict`;
  return Response.json({views},{headers});

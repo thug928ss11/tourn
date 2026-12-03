@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { createStore } from '../lib/database';
 import { proxyToBackend, clientAddress, validOrigin } from '../lib/backend';
-import { sign } from '../lib/security';
 
 test('Postgres migrations, unique sessions, concurrent writes and rate windows', async () => {
   const db = new PGlite();
@@ -26,11 +25,10 @@ test('Postgres migrations, unique sessions, concurrent writes and rate windows',
   } finally { await db.close(); }
 });
 
-test('frontend proxy keeps cookies, signs addresses, validates origins and handles outages', async () => {
+test('frontend proxy works without Vercel variables, keeps cookies and handles outages', async () => {
   const saved = {...process.env};
   const originalFetch = globalThis.fetch;
-  process.env.VIEW_SESSION_SECRET = 'test-only-secret-with-at-least-32-characters';
-  process.env.BACKEND_URL = 'https://backend.example';
+  for(const key of ['VIEW_SESSION_SECRET','BACKEND_URL','DATABASE_URL','RAILWAY_SERVICE_ID']) delete process.env[key];
   process.env.FRONTEND_ORIGIN = 'https://frontend.example';
   try {
     globalThis.fetch = async (input, init) => {
@@ -38,7 +36,8 @@ test('frontend proxy keeps cookies, signs addresses, validates origins and handl
       const forwarded = new Request(input, init);
       assert.equal(forwarded.headers.get('cookie'), 'tourn_session=existing');
       assert.equal(validOrigin(forwarded), true);
-      assert.equal(await clientAddress(forwarded), '192.0.2.10');
+      assert.equal(forwarded.headers.get('x-tourn-client-ip'), null);
+      assert.equal(forwarded.headers.get('x-tourn-signature'), null);
       forwarded.headers.set('x-tourn-client-ip', 'forged');
       forwarded.headers.set('x-forwarded-for', 'spoofed, 192.0.2.30');
       assert.equal(await clientAddress(forwarded), '192.0.2.30');
@@ -47,25 +46,22 @@ test('frontend proxy keeps cookies, signs addresses, validates origins and handl
     const request = new Request('https://frontend.example/api/profiles/koni/view', {
       method: 'POST', headers: {origin: 'https://frontend.example', cookie: 'tourn_session=existing', 'x-forwarded-for': '192.0.2.10', 'x-tourn-client-ip': 'forged'},
     });
-    const response = await proxyToBackend(request);
+    const response = await proxyToBackend(request, 'https://backend.example');
     assert.equal(response?.status, 200);
     assert.equal(response?.headers.get('cache-control'), 'no-store');
     assert.ok(response?.headers.get('set-cookie')?.includes('HttpOnly; Secure; SameSite=Strict'));
     assert.deepEqual(await response?.json(), {views: 1});
     assert.equal(validOrigin(new Request('https://backend.example/api', {headers: {origin: 'https://evil.example'}})), false);
-    const stale = String(Date.now() - 60000);
-    const expired = new Request('https://backend.example/api', {headers: {
-      'x-tourn-client-ip': 'forged', 'x-tourn-timestamp': stale,
-      'x-tourn-signature': await sign(`${stale}:GET:/api:forged`),
-    }});
-    assert.equal(await clientAddress(expired), 'local-preview');
+    for (const origin of ['https://tourn.lol', 'https://www.tourn.lol']) {
+      assert.equal(validOrigin(new Request('https://backend.example/api', {headers: {origin}})), true);
+    }
     globalThis.fetch = async () => { throw new Error('offline'); };
-    assert.equal((await proxyToBackend(request))?.status, 503);
-    delete process.env.BACKEND_URL;
-    assert.equal(await proxyToBackend(request), null);
+    assert.equal((await proxyToBackend(request, 'https://backend.example'))?.status, 503);
+    process.env.RAILWAY_SERVICE_ID='test-backend';
+    assert.equal(await proxyToBackend(request, 'https://backend.example'), null);
   } finally {
     globalThis.fetch = originalFetch;
-    for (const key of ['VIEW_SESSION_SECRET', 'BACKEND_URL', 'FRONTEND_ORIGIN']) {
+    for (const key of ['VIEW_SESSION_SECRET', 'BACKEND_URL', 'FRONTEND_ORIGIN', 'DATABASE_URL', 'RAILWAY_SERVICE_ID']) {
       if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key];
     }
   }
