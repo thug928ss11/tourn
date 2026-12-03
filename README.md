@@ -43,4 +43,8 @@ Add `deceive.wtf` and `www.deceive.wtf` to the existing Vercel project and apply
 
 ## Projects
 
-The default tab is info, followed by projects and leaderboard. Projects show Watchme and Ivera as background-free text columns with glowing headings and compact 86px Discord artwork banners. Scrolling feature details pause on hover/focus and respect reduced-motion and effects settings. Guild icons and banner artwork are served locally. `/api/projects` reads the two fixed Discord invites with approximate member/presence counts, cached for five minutes. No bot token is required. Unavailable counts are shown as unavailable rather than seeded numbers.
+The default tab is info, followed by projects and leaderboard. Projects show Watchme and Ivera as background-free text columns with glowing headings and compact 86px Discord artwork banners. Feature details scroll automatically and respect the system reduced-motion setting. Guild icons and banner artwork are served locally. `/api/projects` reads the two fixed Discord invites with approximate member/presence counts, cached for five minutes. No bot token is required. Unavailable counts are shown as unavailable rather than seeded numbers.
+
+## Page motion and audio
+
+Panels share one reserved grid area, including inactive panels, so switching tabs and loading counts do not reposition the header or footer. Element entrances use staggered transforms/opacity. The supplied track is served at `/16-lines.mp3`; playback is attempted at 25% volume, then retried on a user gesture if autoplay is blocked. A fixed speaker button reveals the volume slider on hover, focus, or touch. Volume/mute preferences persist locally. Entrance animations and the moving audio ring respect reduced motion.
