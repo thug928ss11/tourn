@@ -142,7 +142,8 @@ footer {position:fixed;bottom:8px;left:16px;right:16px;display:flex;justify-cont
   @keyframes backdrop-arrive {from {opacity:0}}
 }
 
-.extra-panel {padding:4px;--widget-height:98px}
+.extra-panel {padding:4px;--widget-height:98px;overflow:visible}
+.people-grid .person-card:last-child {grid-column:1 / -1;justify-self:center;width:calc((100% - 12px) / 2)}
 .extra-heading {text-align:left;color:#eee;font-size:14px;margin:0 0 8px}
 .extra-heading:not(:first-child) {margin-top:20px}
 .extra-panel :is(.people-grid,.projects-grid) {
@@ -154,8 +155,25 @@ footer {position:fixed;bottom:8px;left:16px;right:16px;display:flex;justify-cont
 @media(max-width:650px) {
   .extra-panel {--widget-height:76px}
   .extra-heading:not(:first-child) {margin-top:10px}
-  .extra-panel .projects-grid {grid-template-columns:minmax(0,1fr)}
+  .extra-panel .discord-preview {padding:7px;gap:6px}
+  .extra-panel .discord-server-icon {width:24px;height:24px}
+  .extra-panel .discord-counts {font-size:10px;gap:4px;flex-wrap:wrap}
+  .extra-panel :is(.discord-wordmark,.discord-join-label) {display:none}
+  .people-grid .person-card:last-child {width:calc((100% - 6px) / 2)}
   .extra-panel :is(.people-grid,.projects-grid) {gap:6px}
   .person-card {padding:3px 4px;gap:6px}
   .social-links a {width:22px;height:22px}
+}
+
+@media(max-height:560px) {
+  .waitlist-shell:has(.extra-panel:not([hidden])) {padding-block:8px 18px}
+  .waitlist-shell:has(.extra-panel:not([hidden])) .wordmark {height:64px;padding:0}
+  .waitlist-shell:has(.extra-panel:not([hidden])) nav {height:36px}
+  .waitlist-shell:has(.extra-panel:not([hidden])) .page-panels {margin-top:6px}
+  .extra-panel {--widget-height:65px}
+  .extra-heading {line-height:1.2;margin-bottom:4px}
+  .extra-heading:not(:first-child) {margin-top:6px}
+  .extra-panel :is(.people-grid,.projects-grid) {gap:5px 12px}
+  .people-grid .person-card:last-child {width:calc((100% - 12px) / 2)}
+  .person-card {padding-block:0}
 }
