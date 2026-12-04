@@ -1,6 +1,6 @@
 import { proxyToBackend } from '@/lib/backend';
 
-const contributors = ['1573191276273344532', '560773578493132809', '1576417592590209105', '1577965279483531378'];
+const contributors = ['1573191276273344532', '1576417592590209105', '1577965279483531378'];
 type Profile = { id: string; name: string; avatar: string };
 
 const profiles = new Map<string, Profile>();
