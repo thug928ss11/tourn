@@ -177,3 +177,8 @@ footer {position:fixed;bottom:8px;left:16px;right:16px;display:flex;justify-cont
   .people-grid .person-card:last-child {width:calc((100% - 12px) / 2)}
   .person-card {padding-block:0}
 }
+
+.people-grid .person-card:last-child {
+  width:100%;
+  justify-content:center;
+}
